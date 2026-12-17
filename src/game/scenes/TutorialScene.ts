@@ -1,4 +1,4 @@
-import { markTutorialSeen } from '../systems/TutorialState';
+import { hasSeenTutorial, markTutorialSeen } from '../systems/TutorialState';
 import { gameConfig } from "../config/gameConfig";
 import { PRIME_POP_SCREEN_ASSETS } from "../config/primePopAssets";
 import { BaseScene } from "./BaseScene";
@@ -25,7 +25,7 @@ export class TutorialScene extends BaseScene {
     const top = gameConfig.height / 2 - displayHeight / 2;
 
     image.setDisplaySize(displayWidth, displayHeight);
-    const start = () => this.leaveTutorial('LevelSelectScene');
+    const start = () => this.startCampaign();
     const skip = () => this.leaveTutorial('MenuScene');
     this.input.keyboard?.on('keydown-ENTER', start);
     this.input.keyboard?.on('keydown-ESC', skip);
@@ -33,8 +33,17 @@ export class TutorialScene extends BaseScene {
       this.input.keyboard?.off('keydown-ENTER', start);
       this.input.keyboard?.off('keydown-ESC', skip);
     });
-    this.addHotspot({ x: 624, y: 828, width: 368, height: 112 }, left, top, scale, () => this.leaveTutorial("LevelSelectScene"));
+    this.addHotspot({ x: 624, y: 828, width: 368, height: 112 }, left, top, scale, start);
     this.addHotspot({ x: 1058, y: 828, width: 368, height: 112 }, left, top, scale, () => this.leaveTutorial("MenuScene"));
+  }
+
+  private startCampaign(): void {
+    if (hasSeenTutorial()) {
+      this.leaveTutorial("LevelSelectScene");
+      return;
+    }
+    markTutorialSeen();
+    this.scene.start("GameScene", { mode: "campaign", levelId: 1 });
   }
 
   private leaveTutorial(next: string): void {

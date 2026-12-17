@@ -136,6 +136,9 @@ export class GameScene extends BaseScene {
     this.drawBoard();
     this.drawBlockers();
     this.updateHud();
+    if (level.id === 1 && this.session.mode === "campaign") {
+      this.factorsText.setText("남은 수를 나눌 수 있는 보석을 눌러요.");
+    }
     if (this.session.mode === "classroom") {
       this.time.delayedCall(260, () => this.showClassroomTurnAnnouncement());
     }
